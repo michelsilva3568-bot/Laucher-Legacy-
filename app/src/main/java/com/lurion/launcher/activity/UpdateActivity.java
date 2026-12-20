@@ -60,6 +60,7 @@ public class UpdateActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Api.initialize(this);
         mainHandler = new Handler(Looper.getMainLooper());
 
         Intent intent = getIntent();
