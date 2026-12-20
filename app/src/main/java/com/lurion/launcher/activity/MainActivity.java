@@ -754,6 +754,9 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
+        writeIniValue(settingsFile, "client", "host", "172.96.140.62");
+        writeIniValue(settingsFile, "client", "port", "8528");
+
         File serverIniFile = new File(sampDir, "serv.ini");
         if (!serverIniFile.exists()) {
             try {
@@ -763,6 +766,7 @@ public class MainActivity extends AppCompatActivity {
                 e.printStackTrace();
             }
         }
+        writeIniValue(serverIniFile, "server", "port", "8528");
     }
 
     private void loadServerFromIni() {
@@ -883,12 +887,15 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        String nickText = Preferences.getNick();
+        String nickText = nickname != null && nickname.getText() != null
+                ? nickname.getText().toString().trim() : Preferences.getNick();
         if (!checkValidNick(nickText)) {
             return;
         }
 
+        Preferences.setNick(nickText);
         saveServerSelection();
+        saveNickname();
 
         checkForUpdatesBeforePlay();
     }
