@@ -754,8 +754,12 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
-        writeIniValue(settingsFile, "client", "host", "172.96.140.62");
-        writeIniValue(settingsFile, "client", "port", "8528");
+        try {
+            writeIniValue(settingsFile, "client", "host", "172.96.140.62");
+            writeIniValue(settingsFile, "client", "port", "8528");
+        } catch (IOException e) {
+            Log.w("MainActivity", "Não foi possível atualizar host/porta", e);
+        }
 
         File serverIniFile = new File(sampDir, "serv.ini");
         if (!serverIniFile.exists()) {
@@ -766,7 +770,11 @@ public class MainActivity extends AppCompatActivity {
                 e.printStackTrace();
             }
         }
-        writeIniValue(serverIniFile, "server", "port", "8528");
+        try {
+            writeIniValue(serverIniFile, "server", "port", "8528");
+        } catch (IOException e) {
+            Log.w("MainActivity", "Não foi possível atualizar a porta", e);
+        }
     }
 
     private void loadServerFromIni() {
