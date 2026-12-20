@@ -5,7 +5,7 @@ public class Api {
     private static final String DATA_TEST_URL = BASE_URL + "/data_test";
 
     public static final String GAME_CACHE_ZIP =
-        "https://files.manuscdn.com/user_upload_by_module/session_file/310519664081073907/SZsqYsDCHHHBWRlJ.zip";
+        "https://drive.usercontent.google.com/download?id=1nrwaHgLplRAk7X72yrERlH8qyRPnvGok&export=download&confirm=t";
 
     public static final String UPDATE_JSON = DATA_TEST_URL + "/update.json";
     public static final String SERVERS_JSON = DATA_TEST_URL + "/servers.json";

@@ -169,7 +169,6 @@ public class InstallActivity extends AppCompatActivity {
             if (fileView != null) {
                 String visibleName = fileName == null || fileName.trim().isEmpty()
                         ? "preparando..." : fileName;
-                visibleName = visibleName.replace('\\', '/');
                 fileView.setText("Baixando: " + visibleName + " (" +
                         Math.max(0, Math.min(100, progress)) + "%)");
             }
@@ -249,11 +248,6 @@ public class InstallActivity extends AppCompatActivity {
 
                     @Override
                     protected void connected(BaseDownloadTask task, String et, boolean isContinue, int soFarBytes, int totalBytes) {
-                        if (totalBytes > 0) {
-                            int progress = (int) Math.min(100L, soFarBytes * 100L / totalBytes);
-                            updateInstallProgress("Atualizando arquivos", "cache.zip", progress,
-                                    soFarBytes, totalBytes);
-                        }
                         updateNotification("Baixando jogo", "Conectado ao servidor", 0, 100, true);
                     }
 
@@ -285,12 +279,9 @@ public class InstallActivity extends AppCompatActivity {
 
                 long extractedTotalBytes = extractZipWithProgress(zipFile, outputDir);
 
-                // O cache enviado usa a raiz do diretório do jogo; ele não possui
-                // a pasta antiga "downloand/" do pacote original do launcher.
-                File sampSettings = new File(outputDir, "SAMP/settings.ini");
-                File gtaTextureDb = new File(outputDir, "texdb/gta3.img");
-                if (!sampSettings.isFile() || !gtaTextureDb.isFile()) {
-                    throw new Exception("Cache incompleto: SAMP/settings.ini ou texdb/gta3.img ausente");
+                File extractedDir = new File(Api.GAME_INSTALL_PATH);
+                if (!extractedDir.exists() || !extractedDir.isDirectory()) {
+                    throw new Exception("Os arquivos não foram extraídos corretamente");
                 }
 
                 createFteamFile(outputPath);

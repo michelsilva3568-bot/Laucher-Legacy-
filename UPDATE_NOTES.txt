@@ -1,0 +1,14 @@
+Sourcefivem-main completo com a configuração de conexão atualizada.
+
+Alterados:
+- app/src/main/assets/settings.ini
+- app/src/main/cpp/samp/main.cpp
+- app/src/main/cpp/samp/settings.cpp
+- app/src/main/java/com/lurion/launcher/activity/MainActivity.java
+
+Host: 172.96.140.62
+Porta: 8528
+
+Removidos do pacote de entrega por segurança:
+- app/keys/keystore
+- app/google-services.json

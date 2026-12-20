@@ -12,6 +12,7 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
 
+import com.google.firebase.crashlytics.FirebaseCrashlytics;
 import com.nexion.online.ui.CustomKeyboard;
 import com.nexion.online.ui.LoadingScreen;
 import com.nexion.online.ui.dialog.DialogManager;
@@ -177,6 +178,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
 
     public void exitGame(){
+        FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(false);
+
         finishAndRemoveTask();
         System.exit(0);
     }
