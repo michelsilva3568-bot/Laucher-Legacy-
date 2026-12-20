@@ -40,6 +40,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class InstallActivity extends AppCompatActivity {
     private static final String CHANNEL_ID = "game_download_channel";
@@ -206,11 +208,91 @@ public class InstallActivity extends AppCompatActivity {
             return;
         }
 
-        String url = Api.GAME_CACHE_ZIP;
-        updateInstallProgress("Atualizando arquivos", "cache.zip", 0, 0, 0);
-        createDownloadTask(url, folder.getPath()).start();
-
+        updateInstallProgress("Atualizando arquivos", "consultando catálogo...", 0, 0, 0);
         updateNotification("Baixando jogo", "Iniciando download...", 0, 100, true);
+        new Thread(this::downloadFilesFromManifest, "NexionManifestDownload").start();
+    }
+
+    private void downloadFilesFromManifest() {
+        try {
+            java.net.HttpURLConnection catalogConnection =
+                    (java.net.HttpURLConnection) new java.net.URL(Api.GAME_FILES_JSON).openConnection();
+            catalogConnection.setConnectTimeout(15000);
+            catalogConnection.setReadTimeout(30000);
+            catalogConnection.setRequestProperty("User-Agent", "Legacy-RP-Launcher");
+            if (catalogConnection.getResponseCode() < 200 || catalogConnection.getResponseCode() >= 300)
+                throw new IOException("Catálogo HTTP " + catalogConnection.getResponseCode());
+            StringBuilder json = new StringBuilder();
+            try (InputStream input = catalogConnection.getInputStream()) {
+                byte[] buffer = new byte[8192];
+                int count;
+                while ((count = input.read(buffer)) != -1)
+                    json.append(new String(buffer, 0, count, java.nio.charset.StandardCharsets.UTF_8));
+            } finally {
+                catalogConnection.disconnect();
+            }
+
+            JSONArray files = new JSONObject(json.toString()).getJSONArray("files");
+            long totalBytes = 0L;
+            for (int i = 0; i < files.length(); i++)
+                totalBytes += Math.max(0L, files.getJSONObject(i).optLong("size", 0L));
+            long downloadedBytes = 0L;
+
+            for (int i = 0; i < files.length(); i++) {
+                JSONObject item = files.getJSONObject(i);
+                String relativePath = item.getString("path").replace('\\', '/');
+                if (relativePath.contains("..") || relativePath.startsWith("/"))
+                    throw new IOException("Caminho inválido no catálogo: " + relativePath);
+                File target = new File(Api.GAME_CACHE_PATH, relativePath);
+                File parent = target.getParentFile();
+                if (parent != null && !parent.exists() && !parent.mkdirs())
+                    throw new IOException("Não foi possível criar " + parent);
+
+                java.net.HttpURLConnection fileConnection =
+                        (java.net.HttpURLConnection) new java.net.URL(item.getString("url")).openConnection();
+                fileConnection.setConnectTimeout(15000);
+                fileConnection.setReadTimeout(60000);
+                fileConnection.setRequestProperty("User-Agent", "Legacy-RP-Launcher");
+                if (fileConnection.getResponseCode() < 200 || fileConnection.getResponseCode() >= 300)
+                    throw new IOException("Arquivo HTTP " + fileConnection.getResponseCode() + ": " + relativePath);
+                try (InputStream input = new BufferedInputStream(fileConnection.getInputStream());
+                     OutputStream output = new BufferedOutputStream(new FileOutputStream(target))) {
+                    byte[] buffer = new byte[64 * 1024];
+                    int count;
+                    while ((count = input.read(buffer)) != -1) {
+                        output.write(buffer, 0, count);
+                        downloadedBytes += count;
+                        int progress = totalBytes > 0
+                                ? (int) Math.min(99L, downloadedBytes * 100L / totalBytes) : 0;
+                        updateInstallProgress("Baixando arquivos", relativePath, progress,
+                                downloadedBytes, totalBytes);
+                        updateNotification("Baixando jogo", relativePath, progress, 100, false);
+                    }
+                } finally {
+                    fileConnection.disconnect();
+                }
+            }
+
+            createFteamFile(Api.GAME_CACHE_PATH);
+            createVersionFile(Api.GAME_CACHE_PATH);
+            final long completedBytes = downloadedBytes;
+            final long completedTotal = totalBytes;
+            mainHandler.post(() -> {
+                isDownloadInProgress = false;
+                updateInstallProgress("Download concluído", "Arquivos prontos", 100,
+                        completedBytes, completedTotal);
+                updateNotification("Sucesso", "Arquivos instalados", 100, 100, false);
+                afterDownload();
+            });
+        } catch (Exception e) {
+            android.util.Log.e("InstallActivity", "Falha no download do catálogo", e);
+            mainHandler.post(() -> {
+                isDownloadInProgress = false;
+                safeShowToast("Erro no download: " + e.getMessage());
+                updateNotification("Erro", "Falha no download", 0, 100, false);
+                returnToMainActivity();
+            });
+        }
     }
 
     private BaseDownloadTask createDownloadTask(String url, String path) {

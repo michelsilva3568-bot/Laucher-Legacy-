@@ -666,7 +666,7 @@ public class MainActivity extends AppCompatActivity {
                     new android.os.Handler().postDelayed(new Runnable() {
                         @Override
                         public void run() {
-                            showSocialDevelopmentNotice("Discord");
+                            openExternalUrl("https://discord.gg/6bJcsBsV45");
                         }
                     }, 200L);
                 }
@@ -708,6 +708,14 @@ public class MainActivity extends AppCompatActivity {
 
     private void showSocialDevelopmentNotice(String network) {
         Toast.makeText(this, network + " em desenvolvimento", Toast.LENGTH_SHORT).show();
+    }
+
+    private void openExternalUrl(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (Exception e) {
+            safeShowToast("Não foi possível abrir o Discord");
+        }
     }
 
     private void createNecessaryDirectories() {
