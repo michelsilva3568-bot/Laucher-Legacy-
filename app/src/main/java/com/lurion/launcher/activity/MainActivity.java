@@ -31,6 +31,7 @@ import com.nexion.launcher.api.Api;
 import com.nexion.launcher.other.Preferences;
 import com.nexion.launcher.update.LauncherUpdateChecker;
 import com.nexion.launcher.update.UpdateInfo;
+import com.nexion.launcher.util.ConfigValidator;
 import com.nexion.launcher.util.Util;
 
 
@@ -947,6 +948,9 @@ public class MainActivity extends AppCompatActivity {
 
     private void startGame() {
         try {
+            Api.initialize(this);
+            createNecessaryDirectories();
+            ConfigValidator.validateConfigFiles(this);
             Class<?> SAMPClass = Class.forName("com.nexion.online.SAMP");
             Intent gameIntent = new Intent(this, SAMPClass);
             startActivity(gameIntent);
