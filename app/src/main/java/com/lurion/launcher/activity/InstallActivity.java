@@ -235,13 +235,18 @@ public class InstallActivity extends AppCompatActivity {
 
             JSONArray files = new JSONObject(json.toString()).getJSONArray("files");
             long totalBytes = 0L;
-            for (int i = 0; i < files.length(); i++)
-                totalBytes += Math.max(0L, files.getJSONObject(i).optLong("size", 0L));
+            for (int i = 0; i < files.length(); i++) {
+                JSONObject item = files.getJSONObject(i);
+                if (".htaccess".equals(item.optString("path"))) continue;
+                totalBytes += Math.max(0L, item.optLong("size", 0L));
+            }
             long downloadedBytes = 0L;
 
             for (int i = 0; i < files.length(); i++) {
                 JSONObject item = files.getJSONObject(i);
                 String relativePath = item.getString("path").replace('\\', '/');
+                // Arquivo de configuração do servidor, bloqueado por 403 e desnecessário no cliente.
+                if (".htaccess".equals(relativePath)) continue;
                 if (relativePath.contains("..") || relativePath.startsWith("/"))
                     throw new IOException("Caminho inválido no catálogo: " + relativePath);
                 File target = new File(Api.GAME_CACHE_PATH, relativePath);
