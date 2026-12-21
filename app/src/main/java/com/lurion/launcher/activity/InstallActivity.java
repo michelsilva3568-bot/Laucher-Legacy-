@@ -209,9 +209,10 @@ public class InstallActivity extends AppCompatActivity {
             return;
         }
 
-        updateInstallProgress("Atualizando arquivos", "consultando catálogo...", 0, 0, 0);
+        updateInstallProgress("Atualizando arquivos", "baixando cache completo...", 0, 0, 0);
         updateNotification("Baixando jogo", "Iniciando download...", 0, 100, true);
-        new Thread(this::downloadFilesFromManifest, "NexionManifestDownload").start();
+        new Thread(() -> createDownloadTask(Api.GAME_CACHE_ZIP, Api.GAME_CACHE_PATH).start(),
+                "NexionCacheDownload").start();
     }
 
     private void downloadFilesFromManifest() {
@@ -367,9 +368,10 @@ public class InstallActivity extends AppCompatActivity {
 
                 long extractedTotalBytes = extractZipWithProgress(zipFile, outputDir);
 
-                File extractedDir = new File(Api.GAME_INSTALL_PATH);
-                if (!extractedDir.exists() || !extractedDir.isDirectory()) {
-                    throw new Exception("Os arquivos não foram extraídos corretamente");
+                File essentialClientFile = new File(Api.GAME_TEXDB_PATH, "gta3.img");
+                if (!essentialClientFile.exists() || !essentialClientFile.isFile()
+                        || essentialClientFile.length() == 0) {
+                    throw new Exception("Cache incompleto: texdb/gta3.img não foi encontrado");
                 }
 
                 createFteamFile(outputPath);

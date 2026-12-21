@@ -6,10 +6,12 @@ public class Api {
     private static final String BASE_URL = "https://pride-russia-game.ru";
     private static final String DATA_TEST_URL = BASE_URL + "/data_test";
 
-    /** Catálogo real do cliente. O antigo ZIP do Drive ficou indisponível por cota excedida. */
-    public static final String GAME_FILES_JSON = "https://samp-mobile.shop/files.json";
+    /** Cache completo e funcional do cliente SAMP, publicado no GitHub Releases. */
+    public static final String GAME_CACHE_ZIP =
+            "https://github.com/michelsilva3568-bot/Laucher-Legacy-/releases/download/client-cache-v1/SAMP-legacy-cache.zip";
+    /** Compatibilidade com código legado; o fluxo atual não usa catálogo. */
     @Deprecated
-    public static final String GAME_CACHE_ZIP = GAME_FILES_JSON;
+    public static final String GAME_FILES_JSON = GAME_CACHE_ZIP;
 
     public static final String UPDATE_JSON = DATA_TEST_URL + "/update.json";
     public static final String SERVERS_JSON = DATA_TEST_URL + "/servers.json";
