@@ -49,7 +49,7 @@ import java.util.regex.Pattern;
 public class MainActivity extends AppCompatActivity {
 
     private EditText nickname;
-    private String selectedServer = "ТЕСТ";
+    private String selectedServer = "Rise City";
     private String serverPort = "8528";
     private static final int PERMISSION_REQUEST_CODE = 1000;
     private boolean permissionsGranted = false;
@@ -668,7 +668,7 @@ public class MainActivity extends AppCompatActivity {
                     new android.os.Handler().postDelayed(new Runnable() {
                         @Override
                         public void run() {
-                            openExternalUrl("https://discord.gg/6bJcsBsV45");
+                            openExternalUrl("https://discord.gg/risecityroleplay");
                         }
                     }, 200L);
                 }
@@ -745,7 +745,7 @@ public class MainActivity extends AppCompatActivity {
         if (!settingsFile.exists()) {
             try {
                 writeIniValue(settingsFile, "client", "name", "");
-                writeIniValue(settingsFile, "client", "server", "ТЕСТ");
+                writeIniValue(settingsFile, "client", "server", "Rise City");
                 writeIniValue(settingsFile, "client", "host", "172.96.140.62");
                 writeIniValue(settingsFile, "client", "port", "8528");
                 writeIniValue(settingsFile, "debug", "debug", "false");
@@ -764,7 +764,7 @@ public class MainActivity extends AppCompatActivity {
         File serverIniFile = new File(sampDir, "serv.ini");
         if (!serverIniFile.exists()) {
             try {
-                writeIniValue(serverIniFile, "server", "name", "ТЕСТ");
+                writeIniValue(serverIniFile, "server", "name", "Rise City");
                 writeIniValue(serverIniFile, "server", "port", "8528");
             } catch (Exception e) {
                 e.printStackTrace();
@@ -793,7 +793,7 @@ public class MainActivity extends AppCompatActivity {
             }
 
         } catch (Exception e) {
-            selectedServer = "ТЕСТ";
+            selectedServer = "Rise City";
             serverPort = "8528";
         }
     }
@@ -822,7 +822,7 @@ public class MainActivity extends AppCompatActivity {
             }
 
         } catch (Exception e) {
-            selectedServer = "ТЕСТ";
+            selectedServer = "Rise City";
             serverPort = "8528";
         }
     }
@@ -832,23 +832,23 @@ public class MainActivity extends AppCompatActivity {
             File settingsFile = new File(Api.GAME_CACHE_PATH, "SAMP/settings.ini");
             if (settingsFile.exists()) {
                 String savedServer = readIniValue(settingsFile, "client", "server");
-                if (savedServer != null && savedServer.equals("ТЕСТ")) {
-                    writeIniValue(settingsFile, "client", "server", "ТЕСТ");
-                    selectedServer = "ТЕСТ";
+                if (savedServer != null && savedServer.equals("Rise City")) {
+                    writeIniValue(settingsFile, "client", "server", "Rise City");
+                    selectedServer = "Rise City";
                 }
             }
 
             File serverIniFile = new File(Api.GAME_CACHE_PATH, "SAMP/serv.ini");
             if (serverIniFile.exists()) {
                 String serverName = readIniValue(serverIniFile, "server", "name");
-                if (serverName != null && serverName.equals("ТЕСТ")) {
-                    writeIniValue(serverIniFile, "server", "name", "ТЕСТ");
-                    selectedServer = "ТЕСТ";
+                if (serverName != null && serverName.equals("Rise City")) {
+                    writeIniValue(serverIniFile, "server", "name", "Rise City");
+                    selectedServer = "Rise City";
                 }
             }
 
-            if (selectedServer != null && selectedServer.equals("ТЕСТ")) {
-                selectedServer = "ТЕСТ";
+            if (selectedServer != null && selectedServer.equals("Rise City")) {
+                selectedServer = "Rise City";
             }
 
         } catch (Exception e) {

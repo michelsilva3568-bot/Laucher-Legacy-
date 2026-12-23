@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main_activity_root" android:focusable="true" android:focusableInTouchMode="true" android:layout_width="fill_parent" android:layout_height="fill_parent" android:background="@drawable/legacy_rp_background">
+    android:id="@+id/main_activity_root" android:focusable="true" android:focusableInTouchMode="true" android:layout_width="fill_parent" android:layout_height="fill_parent" android:background="@drawable/rise_city_home">
 
     <!-- Campo de nickname (nome_sobrenome) -->
     <EditText
@@ -111,7 +111,7 @@
         android:id="@+id/launcher_loading_overlay"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@drawable/launcher_loading_background"
+        android:background="@drawable/rise_city_loading"
         android:clickable="true"
         android:elevation="100dp"
         android:focusable="true"
@@ -132,7 +132,8 @@
             android:adjustViewBounds="true"
             android:contentDescription="Logo"
             android:scaleType="fitCenter"
-            android:src="@drawable/legacy_rp_logo" />
+            android:src="@drawable/legacy_rp_logo"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/launcher_loading_title"
@@ -143,7 +144,8 @@
             android:fontFamily="@font/montserrat_bold"
             android:text="Carregando o jogo"
             android:textColor="@color/white"
-            android:textSize="10sp" />
+            android:textSize="10sp"
+            android:visibility="gone" />
 
         <ProgressBar
             android:id="@+id/launcher_loading_progress"
@@ -167,6 +169,7 @@
             android:fontFamily="@font/montserrat_regular"
             android:text="Eu já li e concordo com os Termos e Política de Privacidade"
             android:textColor="#D9DDE4"
-            android:textSize="6sp" />
+            android:textSize="6sp"
+            android:visibility="gone" />
     </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
