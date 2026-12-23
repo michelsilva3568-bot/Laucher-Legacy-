@@ -50,7 +50,7 @@ public class MainActivity extends AppCompatActivity {
 
     private EditText nickname;
     private String selectedServer = "Rise City";
-    private String serverPort = "8528";
+    private String serverPort = "7777";
     private static final int PERMISSION_REQUEST_CODE = 1000;
     private boolean permissionsGranted = false;
     private boolean isInitialLoad = true;
@@ -746,8 +746,8 @@ public class MainActivity extends AppCompatActivity {
             try {
                 writeIniValue(settingsFile, "client", "name", "");
                 writeIniValue(settingsFile, "client", "server", "Rise City");
-                writeIniValue(settingsFile, "client", "host", "172.96.140.62");
-                writeIniValue(settingsFile, "client", "port", "8528");
+                writeIniValue(settingsFile, "client", "host", "52.67.13.236");
+                writeIniValue(settingsFile, "client", "port", "7777");
                 writeIniValue(settingsFile, "debug", "debug", "false");
             } catch (Exception e) {
                 e.printStackTrace();
@@ -755,8 +755,8 @@ public class MainActivity extends AppCompatActivity {
         }
 
         try {
-            writeIniValue(settingsFile, "client", "host", "172.96.140.62");
-            writeIniValue(settingsFile, "client", "port", "8528");
+            writeIniValue(settingsFile, "client", "host", "52.67.13.236");
+            writeIniValue(settingsFile, "client", "port", "7777");
         } catch (IOException e) {
             Log.w("MainActivity", "Não foi possível atualizar host/porta", e);
         }
@@ -765,13 +765,13 @@ public class MainActivity extends AppCompatActivity {
         if (!serverIniFile.exists()) {
             try {
                 writeIniValue(serverIniFile, "server", "name", "Rise City");
-                writeIniValue(serverIniFile, "server", "port", "8528");
+                writeIniValue(serverIniFile, "server", "port", "7777");
             } catch (Exception e) {
                 e.printStackTrace();
             }
         }
         try {
-            writeIniValue(serverIniFile, "server", "port", "8528");
+            writeIniValue(serverIniFile, "server", "port", "7777");
         } catch (IOException e) {
             Log.w("MainActivity", "Não foi possível atualizar a porta", e);
         }
@@ -794,7 +794,7 @@ public class MainActivity extends AppCompatActivity {
 
         } catch (Exception e) {
             selectedServer = "Rise City";
-            serverPort = "8528";
+            serverPort = "7777";
         }
     }
 
@@ -823,7 +823,7 @@ public class MainActivity extends AppCompatActivity {
 
         } catch (Exception e) {
             selectedServer = "Rise City";
-            serverPort = "8528";
+            serverPort = "7777";
         }
     }
 
