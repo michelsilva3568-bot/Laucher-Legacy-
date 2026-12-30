@@ -61,7 +61,9 @@ jobs:
           DEFAULT_PLAYER_NICK=Player
           GAME_ASSETS_DIR=./game_assets
           DEVICE_ASSETS_PATH=/sdcard/Android/data/com.saonline.neonlauncher/files/game_assets
-          CDN_ROOT_URL=
+          CDN_ROOT_URL=https://samp-mobile.shop
+          LEGACY_MANIFEST_URL=https://samp-mobile.shop/files.json
+          LEGACY_CACHE_ZIP_URL=https://drive.usercontent.google.com/download?id=1nrwaHgLplRAk7X72yrERlH8qyRPnvGok&export=download&confirm=t
           EOF
 
       - name: Compilar APK debug sem assets proprietários

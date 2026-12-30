@@ -25,6 +25,8 @@ val defaultPlayerNick = envProperties.getProperty("DEFAULT_PLAYER_NICK", "Player
 val gameAssetsDir = envProperties.getProperty("GAME_ASSETS_DIR", "./game_assets")
 val deviceAssetsPath = envProperties.getProperty("DEVICE_ASSETS_PATH", "/sdcard/Android/data/com.saonline.neonlauncher/files/game_assets")
 val cdnRootUrl = envProperties.getProperty("CDN_ROOT_URL", "")
+val legacyManifestUrl = envProperties.getProperty("LEGACY_MANIFEST_URL", "")
+val legacyCacheZipUrl = envProperties.getProperty("LEGACY_CACHE_ZIP_URL", "")
 
 android {
     namespace = "com.saonline.neonlauncher"
@@ -75,6 +77,8 @@ android {
         buildConfigField("String", "GAME_ASSETS_DIR", "\"${gameAssetsDir.replace("\\", "\\\\")}\"")
         buildConfigField("String", "DEVICE_ASSETS_PATH", "\"${deviceAssetsPath.replace("\\", "\\\\")}\"")
         buildConfigField("String", "CDN_ROOT_URL", "\"${cdnRootUrl.replace("\\", "\\\\")}\"")
+        buildConfigField("String", "LEGACY_MANIFEST_URL", "\"${legacyManifestUrl.replace("\\", "\\\\")}\"")
+        buildConfigField("String", "LEGACY_CACHE_ZIP_URL", "\"${legacyCacheZipUrl.replace("\\", "\\\\")}\"")
     }
 
     // Release signing from keystore.properties (git-ignored): storeFile, storePassword, keyAlias, keyPassword.

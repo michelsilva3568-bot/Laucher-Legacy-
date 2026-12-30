@@ -39,9 +39,10 @@ class NativeAssetBridge(private val context: Context) {
     private val generations = File(storage, "generations")
     private val active = File(storage, "active")
     private val cdnRoot = BuildConfig.CDN_ROOT_URL.trim().trimEnd('/').ifBlank { DEFAULT_CDN_ROOT }
+    private val legacyManifestUrl = BuildConfig.LEGACY_MANIFEST_URL.trim()
     private val preferences = PreferencesManager(context)
 
-    fun usesCdn(): Boolean = cdnRoot.isNotBlank()
+    fun usesCdn(): Boolean = cdnRoot.isNotBlank() || legacyManifestUrl.isNotBlank()
 
     fun setSelectedAssetFolder(uri: Uri?) {
         preferences.selectedAssetTreeUri = uri?.toString().orEmpty()
@@ -63,7 +64,7 @@ class NativeAssetBridge(private val context: Context) {
     /** Local developer installs are available only when no CDN is configured. */
     fun findLocalAssetsFolder(): File? {
         // A leftover backup must never override the CDN, including library loading at boot.
-        if (cdnRoot.isNotBlank()) return null
+        if (usesCdn()) return null
         val candidates = listOfNotNull(
             BuildConfig.DEVICE_ASSETS_PATH.takeIf { it.isNotBlank() }?.let { File(it) },
             context.getExternalFilesDir(null)?.let { File(it, "game_assets") },
@@ -126,7 +127,7 @@ class NativeAssetBridge(private val context: Context) {
             }
 
             // Sync the configured CDN into private storage before engine startup.
-            if (cdnRoot.isBlank()) {
+            if (cdnRoot.isBlank() && legacyManifestUrl.isBlank()) {
                 val expectedPath = context.getExternalFilesDir(null)?.let { File(it, "game_assets").absolutePath }
                     ?: BuildConfig.DEVICE_ASSETS_PATH
                 send(DownloadState.Error(SyncFailure.LOCAL_FILES_MISSING, expectedPath))
@@ -134,7 +135,7 @@ class NativeAssetBridge(private val context: Context) {
             }
 
             send(DownloadState.FetchingManifest)
-            val manifest = fetchManifest(cdnRoot)
+            val manifest = fetchManifest()
             // Reuse a fully installed generation if a previous sync stopped before switching the pointer.
             val current = activeGeneration()?.takeUnless { it.name.startsWith("local-") }
             val currentEntries = current?.let(::installedEntries)
@@ -181,7 +182,8 @@ class NativeAssetBridge(private val context: Context) {
                     var reported = 0L
                     if (!copyMatchingAsset(old, partial, entry)) {
                         val path = entry.path.split('/').joinToString("/") { Uri.encode(it) }
-                        val url = URL("$cdnRoot/${manifest.sourceRevision}/$CONTENT_DIR/$path")
+                        val url = URL(manifest.directUrls[entry.path]
+                            ?: "$cdnRoot/${manifest.sourceRevision}/$CONTENT_DIR/$path")
                         val connection = open(url)
                         try {
                             connection.inputStream.use { input ->
@@ -384,8 +386,10 @@ class NativeAssetBridge(private val context: Context) {
         return files
     }
 
-    private suspend fun fetchManifest(cdnRoot: String): GameAssetManifest.Remote {
-        val connection = open(URL("$cdnRoot/main/${GameAssetManifest.FILE_NAME}"))
+    private suspend fun fetchManifest(): GameAssetManifest.Remote {
+        val legacy = legacyManifestUrl.isNotBlank()
+        val manifestUrl = if (legacy) legacyManifestUrl else "$cdnRoot/main/${GameAssetManifest.FILE_NAME}"
+        val connection = open(URL(manifestUrl))
         try {
             val json = connection.inputStream.use { input ->
                 val output = ByteArrayOutputStream()
@@ -402,7 +406,8 @@ class NativeAssetBridge(private val context: Context) {
                 output.toString(Charsets.UTF_8.name())
             }
             return try {
-                GameAssetManifest.parseRemote(connection.getHeaderField("X-Repo-Commit"), json)
+                if (legacy) GameAssetManifest.parseLegacyRemote(json)
+                else GameAssetManifest.parseRemote(connection.getHeaderField("X-Repo-Commit"), json)
             } catch (error: IOException) {
                 throw SyncException(SyncFailure.INVALID_MANIFEST, "Invalid game asset manifest.", cause = error)
             }
@@ -415,7 +420,12 @@ class NativeAssetBridge(private val context: Context) {
         return try {
             val file = assetFile(directory, GameAssetManifest.FILE_NAME)
             if (file.length() !in 1..GameAssetManifest.MAX_BYTES.toLong()) return null
-            GameAssetManifest.parse(file.readText(), local = directory.name.startsWith("local-"))
+            val json = file.readText()
+            try {
+                GameAssetManifest.parse(json, local = directory.name.startsWith("local-"))
+            } catch (_: IOException) {
+                GameAssetManifest.parseLegacyRemote(json).entries
+            }
         } catch (_: IOException) {
             null
         } catch (_: JSONException) {

@@ -18,7 +18,13 @@ internal object GameAssetManifest {
     private val revision = Regex("[0-9a-f]{40}")
 
     data class Entry(val path: String, val size: Long, val sha256: String)
-    data class Remote(val sourceRevision: String, val generationId: String, val json: String, val entries: List<Entry>)
+    data class Remote(
+        val sourceRevision: String,
+        val generationId: String,
+        val json: String,
+        val entries: List<Entry>,
+        val directUrls: Map<String, String> = emptyMap()
+    )
 
     fun parseRemote(commitHeader: String?, json: String): Remote {
         val pinned = commitHeader?.trim()?.lowercase(Locale.ROOT)?.takeIf(revision::matches)
@@ -44,6 +50,31 @@ internal object GameAssetManifest {
         validate(entries, local)
         if (entries.sumOf { it.size } != document.getLong("total_size")) throw IOException("Invalid game asset total size.")
         return entries
+    }
+
+    /** Adapts the legacy Nexion/SAMP files.json format, which has a direct URL per file. */
+    fun parseLegacyRemote(json: String): Remote {
+        val document = JSONTokener(json).nextValue() as? JSONObject
+            ?: throw IOException("Invalid legacy game asset manifest.")
+        val files = document.getJSONArray("files")
+        if (files.length() !in 1..MAX_FILES) throw IOException("Invalid legacy game asset file count.")
+        val directUrls = linkedMapOf<String, String>()
+        val entries = buildList {
+            for (index in 0 until files.length()) {
+            val item = files.getJSONObject(index)
+            val path = item.getString("path")
+            // Server control files are not game assets and are commonly blocked with HTTP 403.
+            if (path.substringAfterLast('/') == ".htaccess") continue
+            val url = item.getString("url")
+            if (!url.startsWith("https://")) throw IOException("Invalid legacy asset URL for $path.")
+            directUrls[path] = url
+            add(Entry(path, item.getLong("size"), item.optString("sha256", "").lowercase(Locale.ROOT)))
+            }
+        }
+        validate(entries, local = true)
+        val identity = MessageDigest.getInstance("SHA-256")
+            .apply { update(json.toByteArray(Charsets.UTF_8)) }.hexDigest().take(40)
+        return Remote("legacy", identity, json, entries, directUrls)
     }
 
     fun validate(entries: List<Entry>, local: Boolean) {
