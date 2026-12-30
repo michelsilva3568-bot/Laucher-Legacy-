@@ -1,47 +1,42 @@
 package com.wardrumstudios.utils;
 
-import android.view.ViewParent;
+/* compiled from: r8-map-id-eb2038ccfe378d12a5577dbd7f9bb9474169988104cef0231e3c6c55764b3b76 */
+/* loaded from: classes.dex */
+public class WarGamepad extends com.wardrumstudios.utils.WarBilling {
+    public float GetGamepadAxis(int i) {
+        return 0.0f;
+    }
 
-public class WarGamepad extends WarBilling {
-    public int GetGamepadType()
-    {
+    public int GetGamepadButtons() {
+        return 0;
+    }
+
+    public int GetGamepadTrack(int i, int i2, int i3) {
+        java.lang.System.out.println("**** GetGamepadTrack()");
+        return 0;
+    }
+
+    public int GetGamepadType() {
         return -1;
     }
-    public int GetGamepadButtons()
-    {
-        //System.out.println("**** GetGamepadButtons()");
-        return 0;
-    }
-    public int GetGamepadType(int index) {
-        //System.out.println("**** GetGamepadType()");
-        return 0;
-    }
 
-    public int GetGamepadButtons(int index) {
-      //  System.out.println("**** GetGamepadButtons()");
-        return 0;
-    }
+    @Override // com.nvidia.devtech.NvEventQueueActivity
+    public native boolean processTouchpadAsPointer(android.view.ViewParent viewParent, boolean z);
 
-    public float GetGamepadAxis(int index, int axisId) {
-    //    System.out.println("**** GetGamepadAxis()");
+    public float GetGamepadAxis(int i, int i2) {
         return 0.0f;
     }
 
-    public int GetGamepadTrack(int index, int trackId, int coord) {
-        System.out.println("**** GetGamepadTrack()");
+    public int GetGamepadButtons(int i) {
         return 0;
     }
 
-    public int GetGamepadTrack(int i, int i2)
-    {
-        System.out.println("**** GetGamepadTrack()");
+    public int GetGamepadType(int i) {
         return 0;
     }
-    public float GetGamepadAxis(int i)
-    {
-      //  System.out.println("**** GetGamepadAxis()");
-        return 0.0f;
-    }
 
-    public native boolean processTouchpadAsPointer(ViewParent viewParent, boolean z);
+    public int GetGamepadTrack(int i, int i2) {
+        java.lang.System.out.println("**** GetGamepadTrack()");
+        return 0;
+    }
 }

@@ -1,13 +1,23 @@
-#-dontshrink
-#-keepclasseswithmembernames class com.nvidia.devtech.*, com.wardrumstudios.utils.*
+# WorldRPG Neon Launcher ProGuard Rules
 
--keep class com.nvidia.devtech.* { *; }
+# Keep JNI native methods
+-keepclasseswithmembernames class * {
+    native <methods>;
+}
 
--keep class com.wardrumstudios.utils.* { *; }
+# Keep native library loading
+-keep class com.saonline.neonlauncher.game.** { *; }
+-keep class com.saonline.neonlauncher.network.** { *; }
 
--keep class com.nexion.online.* { *; }
+# Keep data classes used for serialization
+-keep class com.saonline.neonlauncher.network.packets.** { *; }
+-keep class com.saonline.neonlauncher.game.entity.** { *; }
 
--dontwarn javax.servlet.**
--dontwarn org.conscrypt.**
--dontwarn org.bouncycastle.**
--dontwarn org.openjsse.**
+# AndroidX
+-keep class androidx.** { *; }
+-keep interface androidx.** { *; }
+
+# GTA registers and calls these vendor Java classes and methods by name.
+-keep class com.nvidia.devtech.** { *; }
+-keep class com.wardrumstudios.utils.** { *; }
+-keep class com.rockstargames.gtasa.** { *; }

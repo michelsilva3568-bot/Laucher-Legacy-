@@ -1,28 +1,28 @@
 package com.wardrumstudios.utils;
 
+/* compiled from: r8-map-id-eb2038ccfe378d12a5577dbd7f9bb9474169988104cef0231e3c6c55764b3b76 */
+/* loaded from: classes.dex */
 public class WarHttp {
-    protected WarHttp(WarBase warBase)
-    {
-        System.out.println("**** WarHttp::Init");
+    public WarHttp(com.wardrumstudios.utils.WarBase warBase) {
+        java.lang.System.out.println("**** WarHttp::Init");
     }
 
-    public String HttpGet(String str)
-    {
-        System.out.println("**** HttpGet");
+    public void AddHttpGetLineFeeds(boolean z) {
+        java.lang.System.out.println("**** AddHttpGetLineFeeds");
+    }
+
+    public java.lang.String HttpGet(java.lang.String str) {
+        java.lang.System.out.println("**** HttpGet");
         return "";
     }
 
-    public byte[] HttpGetData(String url) {
-        System.out.println("**** HttpGetData");
+    public byte[] HttpGetData(java.lang.String str) {
+        java.lang.System.out.println("**** HttpGetData");
         return null;
     }
 
-    public String HttpPost(String url) {
-        System.out.println("**** HttpPost");
+    public java.lang.String HttpPost(java.lang.String str) {
+        java.lang.System.out.println("**** HttpPost");
         return "";
-    }
-
-    public void AddHttpGetLineFeeds(boolean value) {
-        System.out.println("**** AddHttpGetLineFeeds");
     }
 }

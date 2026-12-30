@@ -1,0 +1,73 @@
+<resources>
+    <!-- Interface MTA Mobile: roxo escuro com destaques magenta e ciano. -->
+    <color name="browser_online_dot">#55F59A</color>
+    <color name="browser_amber">#C47BFF</color>
+    <color name="browser_canvas">#0B0714</color>
+    <color name="browser_card">#1D1229</color>
+    <color name="browser_selected">#3A1D52</color>
+    <color name="browser_glass">#CC241333</color>
+    <color name="browser_line">#55C47BFF</color>
+    <color name="browser_paper">#FFF7FF</color>
+    <color name="browser_muted">#D5C4E0</color>
+
+    <style name="BrowserText" parent="">
+        <item name="android:fontFamily">@font/sa_bank_gothic</item>
+        <item name="android:textColor">@color/browser_paper</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="BrowserText.Small">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/browser_muted</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="BrowserText.Title">
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textSize">25sp</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="BrowserText.Tab">
+        <item name="android:textAllCaps">true</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingHorizontal">14dp</item>
+        <item name="android:textColor">@color/browser_tab_text</item>
+        <item name="android:background">@drawable/browser_tab</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+    </style>
+    <style name="BrowserButton" parent="Widget.Material3.Button">
+        <item name="android:textAllCaps">true</item>
+        <item name="android:fontFamily">@font/sa_bank_gothic</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/md_on_primary</item>
+        <item name="iconTint">@color/md_on_primary</item>
+        <item name="backgroundTint">@color/md_primary</item>
+        <item name="cornerRadius">18dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:paddingHorizontal">14dp</item>
+        <item name="android:insetTop">3dp</item>
+        <item name="android:insetBottom">3dp</item>
+        <item name="iconSize">13dp</item>
+        <item name="iconPadding">4dp</item>
+    </style>
+    <style name="BrowserButton.Secondary">
+        <item name="android:textColor">@color/browser_paper</item>
+        <item name="iconTint">@color/md_secondary</item>
+        <item name="strokeColor">@color/browser_line</item>
+        <item name="backgroundTint">@color/browser_selected</item>
+        <item name="cornerRadius">18dp</item>
+    </style>
+    <style name="BrowserIcon" parent="Widget.Material3.Button.IconButton">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="iconSize">19dp</item>
+        <item name="iconTint">@color/browser_paper</item>
+        <item name="backgroundTint">@color/browser_selected</item>
+    </style>
+</resources>

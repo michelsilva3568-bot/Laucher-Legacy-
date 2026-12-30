@@ -1,16 +1,11 @@
 package com.nvidia.devtech;
 
-import java.io.InputStream;
-
-public class NvAPKFile
-{
-    /** The actual data bytes. */
-    public byte[] data;
+/* compiled from: r8-map-id-eb2038ccfe378d12a5577dbd7f9bb9474169988104cef0231e3c6c55764b3b76 */
+/* loaded from: classes.dex */
+public class NvAPKFile {
     public int bufferSize;
-    /** The length of the data. */
+    public byte[] data;
+    public java.io.InputStream is;
     public int length;
-    /** The length of the data. */
     public int position;
-    /** Stream used to push/pull data. */
-    public InputStream is;
 }
