@@ -20,6 +20,9 @@ jobs:
           ref: refs/pull/135/head
           path: san-andreas-online
 
+      - name: Expor dependência Neon no caminho esperado pelo CMake
+        run: ln -s "$GITHUB_WORKSPACE/san-andreas-online" "$GITHUB_WORKSPACE/../san-andreas-online"
+
       - name: Instalar Java 17
         uses: actions/setup-java@v4
         with:
