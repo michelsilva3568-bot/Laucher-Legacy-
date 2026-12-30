@@ -71,6 +71,8 @@
     <string name="assets_fetching_manifest">Fetching the game file list…</string>
     <string name="assets_verifying">Verifying game assets %1$d/%2$d</string>
     <string name="assets_syncing">Syncing game assets %1$d/%2$d</string>
+    <string name="assets_archive_progress">%1$s — %2$d%%</string>
+    <string name="assets_syncing_file">Baixando %1$d/%2$d: %3$s</string>
     <string name="assets_already_syncing">Game assets are already syncing.</string>
     <string name="assets_local_missing">Game files not found. Copy the original GTA Mobile 2.10 files to %1$s or set GAME_ASSETS_DIR in .env before transferring them with ADB.</string>
     <string name="assets_insufficient_space">Not enough free space for game assets.</string>

@@ -206,8 +206,15 @@ class MainActivity : AppCompatActivity() {
                         progress.isIndeterminate = false
                         progress.progress = if (state.total == 0) 0 else state.current * 100 / state.total
                     }
+                    is NativeAssetBridge.DownloadState.ArchiveProgress -> {
+                        status.text = getString(R.string.assets_archive_progress, state.name, state.percent)
+                        progress.isIndeterminate = false
+                        progress.progress = state.percent
+                    }
                     is NativeAssetBridge.DownloadState.Syncing -> {
-                        status.text = getString(R.string.assets_syncing, state.current, state.total)
+                        status.text = if (state.fileName.isNullOrBlank())
+                            getString(R.string.assets_syncing, state.current, state.total)
+                        else getString(R.string.assets_syncing_file, state.current, state.total, state.fileName)
                         progress.isIndeterminate = false
                         progress.progress = state.percent
                     }

@@ -53,7 +53,8 @@ class NativeAssetBridge(private val context: Context) {
     sealed interface DownloadState {
         data object FetchingManifest : DownloadState
         data class Verifying(val current: Int, val total: Int) : DownloadState
-        data class Syncing(val current: Int, val total: Int, val percent: Int) : DownloadState
+        data class ArchiveProgress(val name: String, val percent: Int) : DownloadState
+        data class Syncing(val current: Int, val total: Int, val percent: Int, val fileName: String? = null) : DownloadState
         data class Complete(val fileCount: Int) : DownloadState
         data class Error(val reason: SyncFailure, val detail: String? = null) : DownloadState
     }
@@ -167,7 +168,7 @@ class NativeAssetBridge(private val context: Context) {
             // Match the Nexion installer: extract one cache.zip first, then let
             // files.json fill only the assets that are still missing.
             if (legacyCacheZipUrl.isNotBlank() && manifest.directUrls.isNotEmpty()) {
-                extractLegacyCacheZip(staging)
+                extractLegacyCacheZip(staging) { send(it) }
             }
             // Start the large archives early so they can overlap other transfers.
             val pending = manifest.entries.sortedByDescending(Entry::size)
@@ -176,7 +177,7 @@ class NativeAssetBridge(private val context: Context) {
                     val entry = pending[index]
                     val target = assetFile(staging, entry.path)
                     if (matches(target, entry)) {
-                        progress.advance(entry.size, finished = true)
+                        progress.advance(entry.size, finished = true, fileName = entry.path)
                         return@parallelFiles
                     }
                     ensureDirectory(target.parentFile ?: staging)
@@ -195,7 +196,7 @@ class NativeAssetBridge(private val context: Context) {
                         try {
                             connection.inputStream.use { input ->
                                 copyVerified(input, partial, entry) { total ->
-                                    progress.advance(total - reported)
+                                    progress.advance(total - reported, fileName = entry.path)
                                     reported = total
                                 }
                             }
@@ -204,7 +205,7 @@ class NativeAssetBridge(private val context: Context) {
                         }
                     }
                     atomicMove(partial, target)
-                    progress.advance(entry.size - reported, finished = true)
+                    progress.advance(entry.size - reported, finished = true, fileName = entry.path)
                 }
 
                 currentCoroutineContext().ensureActive()
@@ -265,7 +266,7 @@ class NativeAssetBridge(private val context: Context) {
     }
 
     /** Downloads and safely extracts the Nexion cache archive. Failure falls back to files.json. */
-    private suspend fun extractLegacyCacheZip(staging: File) {
+    private suspend fun extractLegacyCacheZip(staging: File, emitState: suspend (DownloadState) -> Unit) {
         val archive = assetFile(storage, "legacy-cache.zip")
         val partial = assetFile(storage, "legacy-cache.zip.part")
         try {
@@ -273,8 +274,21 @@ class NativeAssetBridge(private val context: Context) {
                 partial.delete()
                 val connection = open(URL(legacyCacheZipUrl))
                 try {
+                    val total = connection.contentLengthLong
+                    var downloaded = 0L
+                    val buffer = ByteArray(BUFFER_SIZE)
                     connection.inputStream.use { input ->
-                        FileOutputStream(partial).use { output -> input.copyTo(output, BUFFER_SIZE) }
+                        FileOutputStream(partial).use { output ->
+                            while (true) {
+                                currentCoroutineContext().ensureActive()
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                output.write(buffer, 0, count)
+                                downloaded += count
+                                val percent = if (total > 0) (downloaded * 100L / total).toInt().coerceAtMost(99) else 0
+                                emitState(DownloadState.ArchiveProgress("cache.zip", percent))
+                            }
+                        }
                     }
                 } finally {
                     connection.disconnect()
@@ -284,8 +298,11 @@ class NativeAssetBridge(private val context: Context) {
             }
 
             val root = staging.canonicalFile
+            emitState(DownloadState.ArchiveProgress("Extraindo cache.zip", 0))
             ZipFile(archive).use { zip ->
                 val entries = zip.entries()
+                var extracted = 0
+                val allEntries = zip.size().coerceAtLeast(1)
                 while (entries.hasMoreElements()) {
                     currentCoroutineContext().ensureActive()
                     val entry = entries.nextElement()
@@ -299,8 +316,11 @@ class NativeAssetBridge(private val context: Context) {
                     zip.getInputStream(entry).use { input ->
                         FileOutputStream(target).use { output -> input.copyTo(output, BUFFER_SIZE) }
                     }
+                    extracted++
+                    emitState(DownloadState.ArchiveProgress("Extraindo cache.zip", (extracted * 100 / allEntries).coerceAtMost(99)))
                 }
             }
+            emitState(DownloadState.ArchiveProgress("Extraindo cache.zip", 100))
         } catch (error: Exception) {
             partial.delete()
             Log.w(TAG, "Nexion cache.zip unavailable; continuing with files.json", error)
@@ -611,13 +631,13 @@ class NativeAssetBridge(private val context: Context) {
 
         suspend fun start() = emitState(DownloadState.Syncing(0, totalFiles, 0))
 
-        suspend fun advance(delta: Long, finished: Boolean = false) = mutex.withLock {
+        suspend fun advance(delta: Long, finished: Boolean = false, fileName: String? = null) = mutex.withLock {
             bytes += delta
             if (finished) ++files
             val nextPercent = if (files == totalFiles) 100 else (100L * bytes / totalBytes).toInt().coerceAtMost(99)
             if (nextPercent != percent || finished) {
                 percent = nextPercent
-                emitState(DownloadState.Syncing(files, totalFiles, percent))
+                emitState(DownloadState.Syncing(files, totalFiles, percent, fileName))
             }
         }
     }

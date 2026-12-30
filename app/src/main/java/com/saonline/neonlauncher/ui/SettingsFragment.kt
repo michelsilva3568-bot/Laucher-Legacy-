@@ -215,8 +215,17 @@ class SettingsFragment : Fragment() {
                                 getString(R.string.assets_verifying, state.current, state.total),
                                 if (state.total > 0) state.current * 100 / state.total else null
                             )
+                        is NativeAssetBridge.DownloadState.ArchiveProgress ->
+                            showAssetProgress(
+                                getString(R.string.assets_archive_progress, state.name, state.percent),
+                                state.percent
+                            )
                         is NativeAssetBridge.DownloadState.Syncing ->
-                            showAssetProgress(getString(R.string.assets_syncing, state.current, state.total), state.percent)
+                            showAssetProgress(
+                                if (state.fileName.isNullOrBlank()) getString(R.string.assets_syncing, state.current, state.total)
+                                else getString(R.string.assets_syncing_file, state.current, state.total, state.fileName),
+                                state.percent
+                            )
                         is NativeAssetBridge.DownloadState.Complete -> {
                             val message = resources.getQuantityString(R.plurals.assets_verified, state.fileCount, state.fileCount)
                             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
