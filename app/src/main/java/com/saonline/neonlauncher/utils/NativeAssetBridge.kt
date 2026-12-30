@@ -32,6 +32,7 @@ import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.zip.ZipFile
 
 /** Installs and verifies GTA data from a local folder or configured CDN before making it available to the engine. */
 class NativeAssetBridge(private val context: Context) {
@@ -40,6 +41,7 @@ class NativeAssetBridge(private val context: Context) {
     private val active = File(storage, "active")
     private val cdnRoot = BuildConfig.CDN_ROOT_URL.trim().trimEnd('/').ifBlank { DEFAULT_CDN_ROOT }
     private val legacyManifestUrl = BuildConfig.LEGACY_MANIFEST_URL.trim()
+    private val legacyCacheZipUrl = BuildConfig.LEGACY_CACHE_ZIP_URL.trim()
     private val preferences = PreferencesManager(context)
 
     fun usesCdn(): Boolean = cdnRoot.isNotBlank() || legacyManifestUrl.isNotBlank()
@@ -162,6 +164,11 @@ class NativeAssetBridge(private val context: Context) {
             val progress = SyncProgress(manifest.entries) { send(it) }
             progress.start()
             val previousByPath = currentEntries?.takeIf { previous == current }?.associateBy(Entry::path)
+            // Match the Nexion installer: extract one cache.zip first, then let
+            // files.json fill only the assets that are still missing.
+            if (legacyCacheZipUrl.isNotBlank() && manifest.directUrls.isNotEmpty()) {
+                extractLegacyCacheZip(staging)
+            }
             // Start the large archives early so they can overlap other transfers.
             val pending = manifest.entries.sortedByDescending(Entry::size)
             try {
@@ -254,6 +261,49 @@ class NativeAssetBridge(private val context: Context) {
         } catch (_: AssetContentsException) {
             partial.delete()
             false
+        }
+    }
+
+    /** Downloads and safely extracts the Nexion cache archive. Failure falls back to files.json. */
+    private suspend fun extractLegacyCacheZip(staging: File) {
+        val archive = assetFile(storage, "legacy-cache.zip")
+        val partial = assetFile(storage, "legacy-cache.zip.part")
+        try {
+            if (!archive.isFile || archive.length() == 0L) {
+                partial.delete()
+                val connection = open(URL(legacyCacheZipUrl))
+                try {
+                    connection.inputStream.use { input ->
+                        FileOutputStream(partial).use { output -> input.copyTo(output, BUFFER_SIZE) }
+                    }
+                } finally {
+                    connection.disconnect()
+                }
+                if (!partial.isFile || partial.length() == 0L) throw IOException("Empty cache.zip download.")
+                atomicMove(partial, archive)
+            }
+
+            val root = staging.canonicalFile
+            ZipFile(archive).use { zip ->
+                val entries = zip.entries()
+                while (entries.hasMoreElements()) {
+                    currentCoroutineContext().ensureActive()
+                    val entry = entries.nextElement()
+                    if (entry.isDirectory) continue
+                    var path = entry.name.replace('\\', '/')
+                    while (path.startsWith("./")) path = path.substring(2)
+                    if (path.startsWith("downloand/", ignoreCase = true)) path = path.substring(10)
+                    if (path.isBlank() || path.substringAfterLast('/') == ".htaccess") continue
+                    val target = assetFile(root, path)
+                    ensureDirectory(target.parentFile ?: root)
+                    zip.getInputStream(entry).use { input ->
+                        FileOutputStream(target).use { output -> input.copyTo(output, BUFFER_SIZE) }
+                    }
+                }
+            }
+        } catch (error: Exception) {
+            partial.delete()
+            Log.w(TAG, "Nexion cache.zip unavailable; continuing with files.json", error)
         }
     }
 
